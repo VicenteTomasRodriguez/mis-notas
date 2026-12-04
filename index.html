@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mis Notas</title>
+<style>
+:root{
+  --bg:#eaf2ff; --card:#fff; --soft:#e3edff; --text:#0a1a45; --muted:#4a5a85; --line:#c6d8fb;
+  --ok:#0f7a3d; --warn:#a85a00; --bad:#d11f3f; --accent:#1250e6;
+  --azul:#1250e6; --amarillo:#ffd60a;
+  --shadow:0 2px 0 rgba(18,80,230,.12),0 10px 26px rgba(18,80,230,.12);
+  --trazo:rgba(18,80,230,.07);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#040a1f; --card:#0b1739; --soft:#13235a; --text:#f2f6ff; --muted:#9db3ea; --line:#1f3780;
+  --ok:#4dff9b; --warn:#ffb627; --bad:#ff5c77; --accent:#ffd60a;
+  --shadow:0 0 0 1px rgba(46,123,255,.12),0 12px 32px rgba(0,20,90,.55);
+  --trazo:rgba(46,123,255,.13);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 16px 56px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:24px}
+h1{margin:0;font-size:28px;letter-spacing:-.02em}
+h2{margin:0;font-size:22px;letter-spacing:-.01em}
+h3{margin:0;font-size:15px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+button,select{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer}
+button:hover,select:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.muted{color:var(--muted)} .small{font-size:13px}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px}
+.summary b{display:block;font-size:30px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+a.ramo{display:flex;flex-direction:column;gap:12px;text-decoration:none;color:inherit;border-top:4px solid var(--c);transition:transform .15s}
+a.ramo:hover{transform:translateY(-2px)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.big{font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600;background:var(--soft);color:var(--muted)}
+.pill.ok{color:var(--ok)} .pill.warn{color:var(--warn)} .pill.bad{color:var(--bad)}
+.bar{height:6px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .25s}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start;margin-top:16px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.side{position:sticky;top:16px}
+@media(max-width:800px){.detail{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+.group{border-left:4px solid var(--c)}
+.sub{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.slots{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:flex-end}
+.slot{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);position:relative}
+input[type=text]{width:78px;font:600 17px/1 inherit;font-family:inherit;text-align:center;padding:10px 6px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--text)}
+input[type=text].invalid{border-color:var(--bad);color:var(--bad)}
+.x{position:absolute;top:12px;right:-7px;width:18px;height:18px;padding:0;border-radius:50%;font-size:12px;line-height:1}
+.add{border-style:dashed;height:41px}
+ul{margin:8px 0 0;padding-left:18px} li{margin:4px 0}
+.box{background:var(--soft);border-radius:12px;padding:12px;margin-top:12px}
+.field{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+label.check{display:flex;gap:8px;align-items:flex-start;margin-top:12px;cursor:pointer}
+.fila{display:grid;grid-template-columns:minmax(0,1fr) 78px 84px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.pide{text-align:right;font-size:17px;font-variant-numeric:tabular-nums}
+.fila.muted span:last-child{text-align:right}
+/* ---------- tema azul y amarillo, energía de anime deportivo ---------- */
+body{min-height:100vh;background:
+  repeating-linear-gradient(115deg,transparent 0 46px,var(--trazo) 46px 48px,transparent 48px 62px,var(--trazo) 62px 70px),
+  radial-gradient(900px 500px at 100% 0,rgba(46,123,255,.28),transparent 70%),
+  radial-gradient(700px 420px at 0 100%,rgba(255,214,10,.18),transparent 70%),
+  var(--bg);background-attachment:fixed}
+h1,h2,h3,.big,.summary b,.pide,button,.pill{font-family:Bahnschrift,"Segoe UI Variable Display","Segoe UI",sans-serif}
+header{position:relative;overflow:hidden;padding:22px 24px;border-radius:6px 28px;color:#fff;
+  background:linear-gradient(115deg,#061345 0,#0b2fa8 55%,#1668ff 100%);border-bottom:5px solid var(--amarillo);
+  box-shadow:0 14px 34px rgba(18,80,230,.35)}
+header::after{content:"";position:absolute;inset:0 -40px 0 auto;width:260px;pointer-events:none;opacity:.9;
+  background:linear-gradient(115deg,transparent 38%,var(--amarillo) 38% 44%,transparent 44% 50%,var(--amarillo) 50% 52%,transparent 52% 60%,rgba(255,255,255,.35) 60% 61%,transparent 61%)}
+header>*{position:relative;z-index:1}
+header .muted{color:#d5e2ff}
+h1{font-size:clamp(34px,7vw,52px);font-style:italic;font-weight:800;text-transform:uppercase;line-height:1;
+  color:var(--amarillo);text-shadow:3px 3px 0 #040a1f}
+h2{font-size:28px;font-style:italic;text-transform:uppercase}
+h3{font-size:17px;letter-spacing:.02em}
+.tools button,.tools select{background:#fff;color:#0a1a45;border:0;font-weight:700;border-radius:4px 12px;box-shadow:3px 3px 0 #040a1f}
+.tools button:hover,.tools select:hover{background:var(--amarillo)}
+main button{border-radius:4px 12px;font-weight:700;border:2px solid var(--azul)}
+main button:hover{background:var(--amarillo);border-color:var(--amarillo);color:#0a1a45}
+.card{border-radius:6px 22px}
+.summary .card{background:linear-gradient(135deg,#0b2fa8,#1668ff);border:0;border-bottom:4px solid var(--amarillo);color:#fff}
+.summary .muted{color:#dbe6ff}
+.summary b{font-size:36px;font-style:italic;color:var(--amarillo)!important;text-shadow:2px 2px 0 #040a1f}
+a.ramo{position:relative;overflow:hidden;border-top:6px solid var(--c)}
+a.ramo::before{content:"";position:absolute;top:0;right:-30px;width:110px;height:100%;pointer-events:none;
+  background:linear-gradient(115deg,transparent 45%,var(--c) 45% 62%,transparent 62% 70%,var(--c) 70% 74%,transparent 74%);opacity:.12}
+a.ramo:hover{transform:translateY(-4px) rotate(-.5deg);border-color:var(--amarillo);box-shadow:0 0 0 2px var(--amarillo),0 16px 34px rgba(18,80,230,.35)}
+.big{font-size:48px;font-style:italic;font-weight:800}
+.pill{text-transform:uppercase;letter-spacing:.04em;border-radius:3px 9px;border:1px solid currentColor}
+.bar{height:9px;transform:skewX(-20deg);border-radius:2px}
+.bar i{border-radius:0;background:linear-gradient(90deg,#1668ff,var(--amarillo))}
+input[type=text]{border:2px solid var(--line);border-radius:4px 12px}
+input[type=text]:focus{outline:none;border-color:var(--amarillo);box-shadow:0 0 0 3px rgba(255,214,10,.35)}
+.box{border-left:5px solid var(--amarillo);border-radius:4px 14px}
+.pide{font-size:22px;font-style:italic}
+a[href="#"]{font-weight:700}
+.seleccion{max-width:620px;margin:0 auto}
+.opcion{align-items:center;gap:14px;padding:12px 14px;background:var(--soft);border-left:6px solid var(--c);border-radius:4px 14px}
+.opcion input{width:20px;height:20px;flex:none;accent-color:#1668ff}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}a.ramo:hover{transform:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Mis Notas</h1>
+      <div class="muted small">Calculadora por semestre · escala 1,0 a 7,0</div>
+    </div>
+    <div class="tools">
+      <select id="semestre" aria-label="Semestre"></select>
+      <button id="misramos">Mis ramos</button>
+      <button id="exportar">Exportar respaldo</button>
+      <button id="importar">Importar</button>
+      <button id="tema">Cambiar tema</button>
+      <input type="file" id="archivo" accept=".json" hidden>
+    </div>
+  </header>
+  <p id="aviso" class="card small" hidden></p>
+  <main id="vista"></main>
+</div>
+
+<script src="ramos.js"></script>
+<script>
+"use strict";
+const KEY = "misNotas.v1";
+const RAMOS = window.RAMOS || [];
+const $ = s => document.querySelector(s);
+
+let data = { ramos: {} };
+try { const g = JSON.parse(localStorage.getItem(KEY)); if (g && g.ramos) data = g; } catch (e) {}
+function guardar() {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); }
+  catch (e) { avisar("No se pudo guardar en este navegador. Usa “Exportar respaldo”."); }
+}
+function avisar(t) { const a = $("#aviso"); a.textContent = t; a.hidden = false; }
+function estado(r) {
+  const s = data.ramos[r.id] || (data.ramos[r.id] = {});
+  s.notas = s.notas || {};
+  return s;
+}
+
+/* ---------- cálculo ---------- */
+const redondear = x => Math.round((x + 1e-9) * 10) / 10;
+const fmt = (x, d = 1) => x == null ? "–" : x.toFixed(d).replace(".", ",");
+function num(t) {
+  if (t == null || String(t).trim() === "") return null;
+  const n = Number(String(t).trim().replace(",", "."));
+  return n >= 1 && n <= 7 ? n : null;
+}
+function casillas(s, key, nodo) {
+  if (!Array.isArray(s.notas[key])) s.notas[key] = Array(nodo.notas || 1).fill("");
+  return s.notas[key];
+}
+function ponderar(lista) {
+  let suma = 0, pesos = 0;
+  for (const [v, p] of lista) if (v != null) { suma += v * p; pesos += p; }
+  return pesos ? suma / pesos : null;
+}
+/* relleno: nota supuesta para las casillas vacías (null = no suponer nada) */
+function evaluar(r, s, nodo, key, relleno, acc) {
+  let valor, completo, avance;
+  if (nodo.items) {
+    const hijos = nodo.items.map(h => [evaluar(r, s, h, key + "." + h.id, relleno, acc), h.peso]);
+    const total = nodo.items.reduce((a, h) => a + h.peso, 0);
+    valor = ponderar(hijos.map(([h, p]) => [h.valor, p]));
+    completo = hijos.every(([h]) => h.completo);
+    avance = hijos.reduce((a, [h, p]) => a + h.avance * p, 0) / total;
+  } else {
+    const vals = casillas(s, key, nodo).map(t => {
+      const n = num(t);
+      if (n == null) acc.vacias++;
+      return n;
+    });
+    const usados = vals.map((v, i) => v ?? num(acc.sup[key + "#" + i]) ?? relleno).filter(v => v != null);
+    valor = usados.length ? usados.reduce((a, b) => a + b, 0) / usados.length : null;
+    completo = usados.length === vals.length;
+    avance = vals.filter(v => v != null).length / vals.length;
+  }
+  if (r.redondearParciales && valor != null) valor = redondear(valor);
+  acc.nodos[key] = valor;
+  return { valor, completo, avance };
+}
+/* sup: notas supuestas por casilla en la proyección ("clave#i" o "examen") */
+function calcular(r, relleno = null, sup = {}) {
+  const s = estado(r), acc = { nodos: {}, vacias: 0, sup };
+  const res = r.evaluaciones.map(n => [evaluar(r, s, n, n.id, relleno, acc), n.peso]);
+  const total = r.evaluaciones.reduce((a, n) => a + n.peso, 0);
+  let pres = ponderar(res.map(([h, p]) => [h.valor, p]));
+  if (r.redondearParciales && pres != null) pres = redondear(pres);
+  const presCompleta = res.every(([h]) => h.completo);
+  let avance = res.reduce((a, [h, p]) => a + h.avance * p, 0) / total;
+  let final = pres, completo = presCompleta, eximido = false, puedeEximir = false;
+
+  if (r.examen) {
+    const w = r.examen.peso / 100, ex = r.eximicion;
+    const rendido = num(s.examen);
+    if (ex && presCompleta) {
+      puedeEximir = pres >= ex.minima;
+      eximido = puedeEximir && !!s.eximido;
+      if (ex.auto && pres >= ex.auto.presentacion &&
+          ex.auto.minimoEn.every(id => acc.nodos[id] >= ex.auto.notaMinima)) eximido = puedeEximir = true;
+    }
+    avance *= 1 - w;
+    if (eximido) avance = 1;
+    else {
+      if (rendido == null) acc.vacias++; else avance += w;
+      const e = rendido ?? num(sup.examen) ?? relleno;
+      if (e != null) final = pres == null ? e : pres * (1 - w) + e * w;
+      completo = presCompleta && e != null;
+    }
+  }
+  if (final != null) final = redondear(final);
+
+  const notasRegla = [];
+  const asist = s.asistencia === "" || s.asistencia == null ? null : Number(s.asistencia);
+  const rep = num(s.repechaje);
+  let pideRepechaje = false, reprobado = false;
+  const A = r.asistencia;
+  const bajaAsist = A && asist != null && asist < A.minima;
+  if (bajaAsist && final != null) {
+    if (A.tipo === "tope") {
+      final = Math.min(final, 3.9); reprobado = true;
+      notasRegla.push(`Asistencia bajo ${A.minima}%: nota final máxima 3,9.`);
+    } else if (asist < A.reprueba || (completo && final < 4)) {
+      final = Math.min(final, 3.9); reprobado = true;
+      notasRegla.push("Reprobado por asistencia.");
+    } else {
+      pideRepechaje = true;
+      if (rep == null) notasRegla.push("Por asistencia debes aprobar el repechaje.");
+      else if (rep < 4) { final = Math.min(final, 3.9); reprobado = true; }
+    }
+  }
+  const R = r.repechaje;
+  if (R && !bajaAsist && completo && relleno == null && final >= R.desde && final <= R.hasta) {
+    pideRepechaje = true;
+    if (rep == null) notasRegla.push(`Tienes derecho a ${R.nombre.toLowerCase()}.`);
+    else if (rep >= 4) { final = 4.0; notasRegla.push(`${R.nombre} aprobado: nota final 4,0.`); }
+  }
+  return { pres, final, completo, presCompleta, eximido, puedeEximir, avance, nodos: acc.nodos,
+           vacias: acc.vacias, pideRepechaje, reprobado, notasRegla, rep };
+}
+/* nota mínima que, puesta en TODAS las casillas vacías, alcanza la meta */
+function necesito(r, meta, sup) {
+  for (let i = 10; i <= 70; i++) {
+    const c = calcular(r, i / 10, sup);
+    if (c.final != null && c.final >= meta - 1e-9) return i / 10;
+  }
+  return null;
+}
+function situacion(r, c) {
+  if (c.reprobado) return ["Reprobado", "bad"];
+  if (c.completo) {
+    if (c.pideRepechaje && c.rep == null) return ["Repechaje", "warn"];
+    return c.final >= 4 ? ["Aprobado", "ok"] : ["Reprobado", "bad"];
+  }
+  if (c.final == null) return ["Sin notas", ""];
+  const n = necesito(r, 4);
+  if (n == null) return ["Ya no alcanza", "bad"];
+  if (n <= 1) return ["Aprobación asegurada", "ok"];
+  if (c.final < 4 || n >= 5) return ["En riesgo", "warn"];
+  return ["Vas bien", "ok"];
+}
+const color = f => f == null ? "var(--muted)" : f >= 4 ? "var(--ok)" : "var(--bad)";
+
+/* ---------- vistas ---------- */
+function el(tag, attrs = {}, ...hijos) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k.startsWith("on")) e[k] = v; else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  e.append(...hijos.filter(h => h != null));
+  return e;
+}
+/* data.ocultos: ramos que esta persona no cursa. Se guardan los ocultos para que
+   los ramos nuevos aparezcan solos. Sin definir = todavía no ha elegido. */
+const oculto = r => (data.ocultos || []).includes(r.id);
+const delSemestre = () => RAMOS.filter(r => r.semestre === $("#semestre").value && !oculto(r));
+
+function vistaSeleccion() {
+  const opciones = [...RAMOS].sort((a, b) => b.semestre.localeCompare(a.semestre)).map(r => {
+    const check = el("input", { type: "checkbox", value: r.id });
+    check.checked = !oculto(r);
+    return { r, check, nodo: el("label", { class: "check opcion", style: "--c:" + r.color }, check,
+      el("span", {}, el("b", {}, r.nombre), el("div", { class: "muted small" }, `${r.id} · ${r.creditos} créditos · ${r.semestre}`))) };
+  });
+  const listo = () => {
+    data.ocultos = opciones.filter(o => !o.check.checked).map(o => o.r.id);
+    guardar();
+    if (location.hash) location.hash = ""; else mostrar();
+  };
+  return [el("section", { class: "card group seleccion" },
+    el("h2", {}, "Elige tus ramos"),
+    el("div", { class: "muted" }, "Marca los que estás cursando. La elección y tus notas quedan solo en este navegador, y puedes cambiarla cuando quieras en “Mis ramos”. Desmarcar un ramo no borra sus notas."),
+    ...opciones.map(o => o.nodo),
+    el("button", { style: "margin-top:16px", onclick: listo }, "Guardar mis ramos"))];
+}
+
+function paraAprobar(r) {
+  const n = necesito(r, 4);
+  if (n == null) return "Ya no es posible llegar a 4,0.";
+  return n <= 1 ? "Ya tienes el 4,0 asegurado." : `Para aprobar: ${fmt(n)} en lo pendiente.`;
+}
+
+function vistaResumen() {
+  const lista = delSemestre().map(r => ({ r, c: calcular(r) }));
+  const con = lista.filter(x => x.c.final != null);
+  const prom = ponderar(con.map(x => [x.c.final, x.r.creditos || 1]));
+  const aprob = lista.filter(x => x.c.completo && !x.c.reprobado && x.c.final >= 4).length;
+  const avance = lista.length ? lista.reduce((a, x) => a + x.c.avance, 0) / lista.length : 0;
+  const dato = (t, v, col) => el("div", { class: "card" }, el("span", { class: "muted small" }, t),
+    el("b", col ? { style: "color:" + col } : {}, v));
+  if (!lista.length) return [el("section", { class: "card" },
+    el("p", {}, "No tienes ramos marcados en este semestre."),
+    el("a", { href: "#mis-ramos", style: "color:var(--accent)" }, "Elegir mis ramos"))];
+  return [
+    el("section", { class: "summary" },
+      dato("Promedio del semestre (por créditos)", fmt(prom, 2), color(prom)),
+      dato("Ramos aprobados", `${aprob} / ${lista.length}`),
+      dato("Evaluaciones rendidas (ponderado)", Math.round(avance * 100) + "%")),
+    el("section", { class: "grid" }, ...lista.map(({ r, c }) => {
+      const [t, k] = situacion(r, c);
+      return el("a", { class: "card ramo", href: "#" + r.id, style: "--c:" + r.color },
+        el("div", {}, el("div", { class: "muted small" }, `${r.id} · ${r.creditos} créditos`), el("h3", {}, r.nombre)),
+        el("div", { class: "row" },
+          el("div", { class: "big", style: "color:" + color(c.final) }, fmt(c.final)),
+          el("span", { class: "pill " + k }, t)),
+        el("div", { class: "bar" }, el("i", { style: `width:${Math.round(c.avance * 100)}%` })),
+        el("div", { class: "muted small" }, `${Math.round(c.avance * 100)}% evaluado · ${c.completo ? "nota final" : "promedio parcial"}`),
+        c.completo || !c.vacias ? null : el("div", { class: "small" }, paraAprobar(r)));
+    }))
+  ];
+}
+
+function campoNota(valor, alCambiar, etiqueta) {
+  const i = el("input", { type: "text", inputmode: "decimal", maxlength: "4", placeholder: "–", "aria-label": etiqueta });
+  i.value = valor || "";
+  const marcar = () => i.classList.toggle("invalid", i.value.trim() !== "" && num(i.value) == null);
+  i.oninput = () => { marcar(); alCambiar(i.value); };
+  i.onchange = () => { /* "55" -> "5,5" */
+    if (/^[1-6]\d$|^70$/.test(i.value.trim())) { i.value = i.value.trim().split("").join(","); marcar(); alCambiar(i.value); }
+  };
+  marcar();
+  return i;
+}
+
+function vistaRamo(r) {
+  const s = estado(r), salidas = {}, pendientes = [];
+  s.sup = s.sup || {};
+  const total = r.evaluaciones.reduce((a, n) => a + n.peso, 0);
+  const panel = el("div", { class: "card", style: "--c:" + r.color });
+  const cambiar = () => { guardar(); pintar(); };
+
+  function bloque(nodo, key, sub) {
+    salidas[key] = el("span", { class: "pill" });
+    const cab = el("div", { class: "row" },
+      el("div", {}, el("h3", {}, nodo.nombre), el("div", { class: "muted small" }, `${String(nodo.peso).replace(".", ",")}% ${r.unidadPeso || ""}`)),
+      salidas[key]);
+    const caja = el("div", { class: sub ? "sub" : "card group" }, cab);
+    if (nodo.items) caja.append(...nodo.items.map(h => bloque(h, key + "." + h.id, true)));
+    else {
+      const arr = casillas(s, key, nodo), fila = el("div", { class: "slots" });
+      arr.forEach((v, i) => {
+        const nombre = arr.length > 1 || nodo.agregable ? `${nodo.etiqueta || "Nota"} ${i + 1}` : "Nota";
+        const slot = el("label", { class: "slot" }, nombre,
+          campoNota(v, t => { arr[i] = t; cambiar(); }, `${nodo.nombre}, ${nombre}`));
+        pendientes.push({ id: key + "#" + i, nombre: nombre === "Nota" ? nodo.nombre : `${nodo.nombre} · ${nombre}`, real: () => arr[i] });
+        if (nodo.agregable && arr.length > 1) slot.append(el("button", { class: "x", title: "Quitar casilla",
+          onclick: ev => {
+            ev.preventDefault();
+            if (arr[i] && !confirm(`¿Quitar ${nombre} con nota ${arr[i]}?`)) return;
+            arr.splice(i, 1);
+            Object.keys(s.sup).filter(k => k.startsWith(key + "#")).forEach(k => delete s.sup[k]);
+            guardar(); mostrar();
+          } }, "×"));
+        fila.append(slot);
+      });
+      if (nodo.agregable) fila.append(el("button", { class: "add", onclick: () => { arr.push(""); guardar(); mostrar(); } }, "+ casilla"));
+      caja.append(fila);
+    }
+    return caja;
+  }
+
+  const izq = el("div", { class: "stack" }, ...r.evaluaciones.map(n => bloque(n, n.id)));
+  let checkExim, cajaRep;
+  if (r.examen) {
+    const caja = el("div", { class: "card group" },
+      el("div", { class: "row" }, el("div", {}, el("h3", {}, "Examen"), el("div", { class: "muted small" }, `${r.examen.peso}% de la nota final`))),
+      el("div", { class: "slots" }, el("label", { class: "slot" }, "Nota", campoNota(s.examen, t => { s.examen = t; cambiar(); }, "Examen"))));
+    if (r.eximicion) {
+      checkExim = el("input", { type: "checkbox" });
+      checkExim.checked = !!s.eximido;
+      checkExim.onchange = () => { s.eximido = checkExim.checked; cambiar(); };
+      caja.append(el("label", { class: "check" }, checkExim, el("span", {}, "Me eximí del examen",
+        el("div", { class: "muted small" }, r.eximicion.nota))));
+    }
+    izq.append(caja);
+    pendientes.push({ id: "examen", nombre: "Examen", real: () => s.examen });
+  }
+  if (r.repechaje) {
+    cajaRep = el("div", { class: "card group" }, el("h3", {}, r.repechaje.nombre),
+      el("div", { class: "muted small" }, "Ingresa la nota solo si lo rendiste."),
+      el("div", { class: "slots" }, el("label", { class: "slot" }, "Nota", campoNota(s.repechaje, t => { s.repechaje = t; cambiar(); }, r.repechaje.nombre))));
+    izq.append(cajaRep);
+  }
+  if (r.reglas) izq.append(el("div", { class: "card small" }, el("h3", {}, "Reglas del syllabus"),
+    el("ul", { class: "muted" }, ...r.reglas.map(t => el("li", {}, t)))));
+
+  const meta = el("input", { type: "text", inputmode: "decimal", maxlength: "4", id: "meta" });
+  meta.value = s.meta || "4,0";
+  meta.oninput = () => { s.meta = meta.value; meta.classList.toggle("invalid", num(meta.value) == null); cambiar(); };
+  const resultado = el("div"), consejo = el("div", { class: "box" });
+  const extras = el("div", {}, el("div", { class: "field" }, el("label", { for: "meta" }, "Nota que quiero"), meta), consejo);
+  if (r.asistencia) {
+    const a = el("input", { type: "text", inputmode: "numeric", maxlength: "3", id: "asist", placeholder: "%" });
+    a.value = s.asistencia || "";
+    a.oninput = () => { a.value = a.value.replace(/\D/g, ""); s.asistencia = a.value; cambiar(); };
+    extras.append(el("div", { class: "field" }, el("label", { for: "asist" }, "Mi asistencia (%)"), a));
+  }
+  panel.append(resultado, extras);
+
+  /* ---------- proyección por evaluación ---------- */
+  const filas = pendientes.map(p => {
+    const salida = el("b", { class: "pide" });
+    const entrada = campoNota(s.sup[p.id], t => { s.sup[p.id] = t; cambiar(); }, "Nota supuesta en " + p.nombre);
+    return { ...p, entrada, salida, nodo: el("div", { class: "fila" }, el("span", {}, p.nombre), entrada, salida) };
+  });
+  const resumenProy = el("div", { class: "box" });
+  const cabecera = el("div", { class: "fila muted small" }, el("span", {}, "Pendiente"), el("span", {}, "Si saco…"), el("span", {}, "Necesito"));
+  const proyeccion = el("section", { class: "card group", id: "proyeccion" },
+    el("h3", {}, "Proyección: qué necesito en cada evaluación"),
+    el("div", { class: "muted small" }, "Escribe en “Si saco…” una nota que creas que vas a tener y se recalcula lo que necesitas en el resto. No cambia tus notas reales."),
+    resumenProy, cabecera, ...filas.map(f => f.nodo),
+    el("button", { style: "margin-top:12px", onclick: () => { s.sup = {}; guardar(); mostrar(); } }, "Limpiar supuestos"));
+  izq.append(proyeccion);
+  extras.append(el("button", { style: "margin-top:12px;width:100%", onclick: () => proyeccion.scrollIntoView({ behavior: "smooth" }) }, "Ver proyección por evaluación"));
+
+  function pintarProyeccion(m) {
+    const abiertas = filas.filter(f => num(f.real()) == null);
+    filas.forEach(f => f.nodo.hidden = !abiertas.includes(f));
+    cabecera.hidden = !abiertas.length;
+    if (!abiertas.length) { resumenProy.textContent = "No quedan evaluaciones pendientes."; return; }
+    if (m == null) { resumenProy.textContent = "Escribe una meta entre 1,0 y 7,0."; return; }
+    const libres = abiertas.filter(f => num(s.sup[f.id]) == null);
+    const n = libres.length ? necesito(r, m, s.sup) : null;
+    const c = calcular(r, libres.length ? n ?? 7 : null, s.sup);
+    for (const f of abiertas) {
+      const supuesta = !libres.includes(f);
+      const sinExamen = f.id === "examen" && c.eximido;
+      f.salida.textContent = sinExamen ? "eximido" : supuesta ? "supuesto" : n == null ? "no alcanza" : fmt(n);
+      f.salida.style.color = sinExamen ? "var(--ok)" : supuesta ? "var(--muted)" : n == null || n >= 5.5 ? "var(--bad)" : n > 4 ? "var(--warn)" : "var(--ok)";
+    }
+    resumenProy.textContent = !libres.length
+      ? `Con estos supuestos terminas con ${fmt(c.final)} (meta ${fmt(m)}).`
+      : n == null ? `Meta ${fmt(m)}: no alcanza, ni con 7,0 en lo que queda libre (llegarías a ${fmt(c.final)}).`
+      : `Para terminar con ${fmt(m)} necesitas al menos ${fmt(n)} en cada evaluación sin supuesto. Terminarías con ${fmt(c.final)}.`;
+  }
+
+  function pintar() {
+    const c = calcular(r);
+    for (const k in salidas) {
+      const v = c.nodos[k];
+      salidas[k].textContent = v == null ? "sin notas" : "promedio " + fmt(v, r.redondearParciales ? 1 : 2);
+      salidas[k].style.color = color(v);
+    }
+    const [t, k] = situacion(r, c);
+    resultado.replaceChildren(
+      el("div", { class: "muted small" }, c.completo ? "Nota final" : "Promedio parcial (solo lo ingresado)"),
+      el("div", { class: "row" }, el("div", { class: "big", style: "color:" + color(c.final) }, fmt(c.final)), el("span", { class: "pill " + k }, t)),
+      el("div", { class: "bar" }, el("i", { style: `width:${Math.round(c.avance * 100)}%` })),
+      el("div", { class: "muted small" }, `${Math.round(c.avance * 100)}% evaluado` +
+        (r.examen ? ` · presentación ${fmt(c.pres)}${c.eximido ? " · eximido" : ""}` : "")),
+      ...c.notasRegla.map(x => el("div", { class: "box small" }, x)));
+
+    const m = num(s.meta || "4,0");
+    let msg;
+    if (m == null) msg = "Escribe una meta entre 1,0 y 7,0.";
+    else if (c.completo || c.vacias === 0) msg = c.final >= m ? "Ya alcanzaste tu meta." : "No quedan evaluaciones pendientes para llegar a la meta.";
+    else {
+      const n = necesito(r, m);
+      if (n == null) msg = `Ni con 7,0 en todo lo pendiente llegas a ${fmt(m)}.`;
+      else if (n <= 1) msg = `Ya tienes asegurado un ${fmt(m)}, incluso con 1,0 en lo pendiente.`;
+      else msg = `Necesitas al menos un ${fmt(n)} en cada evaluación pendiente para terminar con ${fmt(m)}.`;
+    }
+    consejo.textContent = msg;
+    pintarProyeccion(m);
+    if (checkExim) checkExim.disabled = c.presCompleta && !c.puedeEximir;
+    if (cajaRep) cajaRep.hidden = !(c.pideRepechaje || s.repechaje);
+  }
+  pintar();
+
+  return [
+    el("div", { class: "row" },
+      el("div", {}, el("div", { class: "muted small" }, `${r.id} · ${r.semestre} · ${r.creditos} créditos`), el("h2", {}, r.nombre)),
+      el("a", { href: "#", style: "color:var(--accent);white-space:nowrap" }, "← Todos los ramos")),
+    el("div", { class: "detail", style: "--c:" + r.color }, izq, el("aside", { class: "side" }, panel))
+  ];
+}
+
+function mostrar() {
+  const r = RAMOS.find(x => x.id === location.hash.slice(1));
+  if (r) $("#semestre").value = r.semestre;
+  const elegir = location.hash === "#mis-ramos" || (!r && !data.ocultos);
+  $("#vista").replaceChildren(...(elegir ? vistaSeleccion() : r ? vistaRamo(r) : vistaResumen()));
+}
+
+/* ---------- cabecera ---------- */
+const semestres = [...new Set(RAMOS.map(r => r.semestre))].sort().reverse();
+$("#semestre").append(...semestres.map(x => el("option", { value: x }, "Semestre " + x)));
+if (semestres.includes(data.semestre)) $("#semestre").value = data.semestre;
+$("#semestre").onchange = e => { data.semestre = e.target.value; guardar(); location.hash = ""; mostrar(); };
+
+const tema = t => document.documentElement.dataset.theme = t;
+tema(data.tema || "dark");
+$("#misramos").onclick = () => { location.hash = "mis-ramos"; };
+$("#tema").onclick =() => { data.tema = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; tema(data.tema); guardar(); };
+
+$("#exportar").onclick = () => {
+  const a = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })), download: "mis-notas.json" });
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$("#importar").onclick = () => $("#archivo").click();
+$("#archivo").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!d || typeof d.ramos !== "object" || !d.ramos) throw 0;
+    if (!confirm("Esto reemplaza las notas guardadas en este navegador. ¿Continuar?")) return;
+    data = d; guardar(); if (data.tema) tema(data.tema); mostrar();
+  } catch (err) { avisar("Ese archivo no es un respaldo válido."); }
+};
+addEventListener("hashchange", () => { mostrar(); scrollTo(0, 0); });
+mostrar();
+</script>
+</body>
+</html>
