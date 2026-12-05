@@ -118,6 +118,7 @@ a[href="#"]{font-weight:700}
     </div>
     <div class="tools">
       <select id="semestre" aria-label="Semestre"></select>
+      <button id="cuenta" hidden>Entrar con Google</button>
       <button id="misramos">Mis ramos</button>
       <button id="exportar">Exportar respaldo</button>
       <button id="importar">Importar</button>
@@ -125,6 +126,7 @@ a[href="#"]{font-weight:700}
       <input type="file" id="archivo" accept=".json" hidden>
     </div>
   </header>
+  <p id="sync" class="muted small" role="status" hidden></p>
   <p id="aviso" class="card small" hidden></p>
   <main id="vista"></main>
 </div>
@@ -138,9 +140,12 @@ const $ = s => document.querySelector(s);
 
 let data = { ramos: {} };
 try { const g = JSON.parse(localStorage.getItem(KEY)); if (g && g.ramos) data = g; } catch (e) {}
+/* nube.js cambia estos dos cuando hay una sesión iniciada */
+let claveLocal = KEY, alGuardar = null;
 function guardar() {
-  try { localStorage.setItem(KEY, JSON.stringify(data)); }
+  try { localStorage.setItem(claveLocal, JSON.stringify(data)); }
   catch (e) { avisar("No se pudo guardar en este navegador. Usa “Exportar respaldo”."); }
+  if (alGuardar) alGuardar();
 }
 function avisar(t) { const a = $("#aviso"); a.textContent = t; a.hidden = false; }
 function estado(r) {
@@ -541,6 +546,16 @@ $("#archivo").onchange = async e => {
 };
 addEventListener("hashchange", () => { mostrar(); scrollTo(0, 0); });
 mostrar();
+
+/* reemplaza los datos en pantalla (al entrar, salir o sincronizar) */
+function usarDatos(d) {
+  data = d;
+  if (semestres.includes(data.semestre)) $("#semestre").value = data.semestre;
+  tema(data.tema || "dark");
+  mostrar();
+}
 </script>
+<script src="firebase-config.js"></script>
+<script src="nube.js"></script>
 </body>
 </html>
