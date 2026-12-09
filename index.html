@@ -188,10 +188,11 @@ function evaluar(r, s, nodo, key, relleno, acc) {
     });
     const usados = vals.map((v, i) => v ?? num(acc.sup[key + "#" + i]) ?? relleno).filter(v => v != null);
     valor = usados.length ? usados.reduce((a, b) => a + b, 0) / usados.length : null;
+    /* como en la intranet: el promedio de varias notas se redondea a 1 decimal; una nota sola se deja tal cual */
+    if (valor != null && vals.length > 1) valor = redondear(valor);
     completo = usados.length === vals.length;
     avance = vals.filter(v => v != null).length / vals.length;
   }
-  if (r.redondearParciales && valor != null) valor = redondear(valor);
   acc.nodos[key] = valor;
   return { valor, completo, avance };
 }
@@ -201,7 +202,7 @@ function calcular(r, relleno = null, sup = {}) {
   const res = r.evaluaciones.map(n => [evaluar(r, s, n, n.id, relleno, acc), n.peso]);
   const total = r.evaluaciones.reduce((a, n) => a + n.peso, 0);
   let pres = ponderar(res.map(([h, p]) => [h.valor, p]));
-  if (r.redondearParciales && pres != null) pres = redondear(pres);
+  if (r.redondearNPE && pres != null) pres = redondear(pres);
   const presCompleta = res.every(([h]) => h.completo);
   let avance = res.reduce((a, [h, p]) => a + h.avance * p, 0) / total;
   let final = pres, completo = presCompleta, eximido = false, puedeEximir = false;
@@ -474,7 +475,7 @@ function vistaRamo(r) {
     const c = calcular(r);
     for (const k in salidas) {
       const v = c.nodos[k];
-      salidas[k].textContent = v == null ? "sin notas" : "promedio " + fmt(v, r.redondearParciales ? 1 : 2);
+      salidas[k].textContent = v == null ? "sin notas" : "promedio " + fmt(v, Math.abs(v * 10 - Math.round(v * 10)) < 1e-9 ? 1 : 2);
       salidas[k].style.color = color(v);
     }
     const [t, k] = situacion(r, c);
