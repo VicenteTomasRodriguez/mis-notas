@@ -10,7 +10,8 @@
   eximicion    : { minima, auto?, nota }
   repechaje    : { nombre, desde, hasta }  (si se aprueba, nota final 4,0)
   asistencia   : { minima, tipo: "tope" | "literatura" }  (tope = nota máxima 3,9)
-  redondearParciales : redondea cada promedio a un decimal.
+  redondearNPE : redondea la nota de presentación a un decimal antes del examen.
+                 (El promedio de varias notas de un mismo componente siempre se redondea a 1 decimal; una nota sola no.)
 */
 window.RAMOS = [
   {
@@ -55,7 +56,7 @@ window.RAMOS = [
   {
     id: "TICS314", nombre: "Fundamentos de Ciencias de Datos", semestre: "2026-2", creditos: 6, color: "#2e7bff",
     unidadPeso: "de la NPE",
-    redondearParciales: true,
+    redondearNPE: true,
     evaluaciones: [
       { id: "tp", nombre: "Trabajo práctico", peso: 15, notas: 1 },
       { id: "p1", nombre: "Prueba 1", peso: 25, notas: 1 },
