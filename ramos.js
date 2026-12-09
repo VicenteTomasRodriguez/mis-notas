@@ -55,7 +55,6 @@ window.RAMOS = [
   {
     id: "TICS314", nombre: "Fundamentos de Ciencias de Datos", semestre: "2026-2", creditos: 6, color: "#2e7bff",
     unidadPeso: "de la NPE",
-    redondearParciales: true,
     evaluaciones: [
       { id: "tp", nombre: "Trabajo práctico", peso: 15, notas: 1 },
       { id: "p1", nombre: "Prueba 1", peso: 25, notas: 1 },
